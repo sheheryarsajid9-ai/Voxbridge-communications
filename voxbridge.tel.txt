@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxbridge Communications | Enterprise VoIP, Cloud PBX & A-Z SIP Termination</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#050912',
+              900: '#080E1C',
+              850: '#0D1526',
+              800: '#111C33',
+              700: '#192847',
+            },
+            cyanPulse: '#00E5FF',
+            cobalt: '#3B82F6',
+            emeraldSignal: '#10B981',
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'dash': 'dash 18s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            dash: {
+              to: { strokeDashoffset: '-1000' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050912;
+      color: #F1F5F9;
+      overflow-x: hidden;
+    }
+    .glass-nav {
+      background: rgba(8, 14, 28, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 28, 51, 0.72), rgba(13, 21, 38, 0.88));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 229, 255, 0.42);
+      box-shadow: 0 12px 35px -10px rgba(0, 229, 255, 0.16);
+      transform: translateY(-2px);
+    }
+    .cyber-grid {
+      background-size: 44px 44px;
+      background-image: 
+        linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+    }
+    .glow-text {
+      text-shadow: 0 0 28px rgba(0, 229, 255, 0.35);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00E5FF 0%, #2563EB 100%);
+      color: #040812;
+      font-weight: 700;
+      box-shadow: 0 6px 24px -4px rgba(0, 229, 255, 0.4);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 30px -4px rgba(0, 229, 255, 0.55);
+      transform: translateY(-1px);
+    }
+    input[type="range"] {
+      accent-color: #00E5FF;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080E1C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00E5FF;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- ===================================================================== -->
+  <!-- BRAND CONFIGURATION (Edit these values to rebrand the entire website) -->
+  <!-- ===================================================================== -->
+  <script>
+    const BRAND_CONFIG = {
+      name: "Voxbridge Communications",
+      shortName: "VOXBRIDGE",
+      tagline: "Next-Gen Global VoIP & Cloud Telephony Infrastructure",
+      salesEmail: "sales@voxbridgecommunications.com",
+      supportEmail: "support@voxbridgecommunications.com",
+      phoneDisplay: "+1 (888) 555-0194",
+      phoneRaw: "+18885550194",
+      address: "1100 Brickell Bay Drive, Suite 2400, Miami, FL 33131, USA",
+      nocStatus: "ALL TIER-1 CARRIER ROUTES OPERATIONAL • 99.999% SLA"
+    };
+  </script>
+
+  <!-- TOP NOC TELEMETRY STATUS BAR -->
+  <div class="bg-obsidian-950 border-b border-slate-800/80 text-xs py-2 px-4 hidden sm:block">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="font-mono text-[11px] tracking-wider text-emerald-400" data-brand="nocStatus">ALL TIER-1 CARRIER ROUTES OPERATIONAL • 99.999% SLA</span>
+      </div>
+      <div class="flex items-center gap-5 font-mono text-[11px]">
+        <a href="mailto:sales@voxbridgecommunications.com" class="hover:text-cyan-400 transition flex items-center gap-1.5" data-brand-email="salesEmail">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>sales@voxbridgecommunications.com</span>
+        </a>
+        <a href="tel:+18885550194" class="hover:text-cyan-400 transition flex items-center gap-1.5" data-brand-phone="phoneDisplay">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          <span>+1 (888) 555-0194</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+            <div class="w-full h-full bg-obsidian-950 rounded-[10px] flex items-center justify-center">
+              <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white block leading-none" data-brand="name">Voxbridge Communications</span>
+            <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-400">Global Carrier Network</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <button onclick="navigateTo('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-cyan-400 bg-cyan-400/10 transition">Home</button>
+
+          <!-- Services Mega-Dropdown -->
+          <div class="relative group" id="services-dropdown-wrapper">
+            <button onclick="navigateTo('services-overview')" id="nav-services" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5">
+              <span>Services</span>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-cyan-400 group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <!-- Mega Menu Panel -->
+            <div class="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[760px] z-50">
+              <div class="bg-obsidian-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl shadow-black/70 p-6 grid grid-cols-3 gap-6">
+                <!-- Pillar 1: Cloud Telephony -->
+                <div class="space-y-3">
+                  <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    Cloud Telephony
+                  </div>
+                  <button onclick="navigateTo('service-dialer')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-cyan-400">Auto Dialer & Call Center</div>
+                    <p class="text-xs text-slate-400 mt-0.5">Predictive, Power & Ringless VM</p>
+                  </button>
+                  <button onclick="navigateTo('service-pbx')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-cyan-400">Cloud IP-PBX</div>
+                    <p class="text-xs text-slate-400 mt-0.5">IVR, Call Recording, Whisper & Barge</p>
+                  </button>
+                  <button onclick="navigateTo('service-sms')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-cyan-400">Business SMS / MMS API</div>
+                    <p class="text-xs text-slate-400 mt-0.5">2-Way CRM Messaging & 10DLC</p>
+                  </button>
+                </div>
+
+                <!-- Pillar 2: Inbound -->
+                <div class="space-y-3">
+                  <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-blue-400 border-b border-slate-800 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                    Inbound Origination
+                  </div>
+                  <button onclick="navigateTo('service-tollfree-in')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-blue-400">Toll-Free / 8YY Origination</div>
+                    <p class="text-xs text-slate-400 mt-0.5">$0.50/mo • $0.013/min • 6/6 Billing</p>
+                  </button>
+                  <button onclick="navigateTo('service-did')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-blue-400">DID Services (Local/Virtual)</div>
+                    <p class="text-xs text-slate-400 mt-0.5">$0.35/mo • 90%+ NA Footprint • CNAM</p>
+                  </button>
+                </div>
+
+                <!-- Pillar 3: Outbound -->
+                <div class="space-y-3">
+                  <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 border-b border-slate-800 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    Outbound Termination
+                  </div>
+                  <button onclick="navigateTo('service-termination')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-emerald-400">Wholesale A-Z Termination</div>
+                    <p class="text-xs text-slate-400 mt-0.5">Tier-1 Global SIP Routes & Rate Deck</p>
+                  </button>
+                  <button onclick="navigateTo('service-termination')" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/80 transition group/item block">
+                    <div class="text-sm font-semibold text-white group-hover/item:text-emerald-400">Dialer & 8YY Termination</div>
+                    <p class="text-xs text-slate-400 mt-0.5">High-CPS Short Duration & STIR/SHAKEN</p>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="navigateTo('about')" id="nav-about" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">About</button>
+          <button onclick="navigateTo('agent')" id="nav-agent" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Agent Program</button>
+          <button onclick="navigateTo('contact')" id="nav-contact" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Contact Us</button>
+        </nav>
+
+        <!-- Right CTA Buttons -->
+        <div class="hidden lg:flex items-center gap-3">
+          <button onclick="openPortalModal('login')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-200 border border-slate-700 hover:border-cyan-400/60 hover:text-cyan-400 transition">
+            Client Login
+          </button>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-5 py-2.5 rounded-xl text-sm">
+            Signup / Get Rates
+          </button>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-800/80 text-slate-200 hover:text-cyan-400 focus:outline-none">
+          <svg id="mobile-menu-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-obsidian-900 border-b border-slate-800 px-4 pt-3 pb-6 space-y-2">
+      <button onclick="navigateTo('home'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white hover:bg-slate-800">Home</button>
+      <div class="px-4 py-2 text-xs font-mono uppercase tracking-wider text-cyan-400">Cloud Telephony</div>
+      <button onclick="navigateTo('service-dialer'); toggleMobileMenu()" class="w-full text-left pl-7 pr-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800">• Auto Dialer & Call Center</button>
+      <button onclick="navigateTo('service-pbx'); toggleMobileMenu()" class="w-full text-left pl-7 pr-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800">• Cloud IP-PBX</button>
+      <button onclick="navigateTo('service-sms'); toggleMobileMenu()" class="w-full text-left pl-7 pr-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800">• Business SMS / MMS</button>
+      <div class="px-4 py-2 text-xs font-mono uppercase tracking-wider text-blue-400">Inbound & Outbound</div>
+      <button onclick="navigateTo('service-tollfree-in'); toggleMobileMenu()" class="w-full text-left pl-7 pr-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800">• Toll-Free / 8YY Origination</button>
+      <button onclick="navigateTo('service-did'); toggleMobileMenu()" class="w-full text-left pl-7 pr-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800">• DID Services ($0.35/mo)</button>
+      <button onclick="navigateTo('service-termination'); toggleMobileMenu()" class="w-full text-left pl-7 pr-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800">• Wholesale A-Z & Dialer Termination</button>
+      <button onclick="navigateTo('about'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white hover:bg-slate-800">About Us</button>
+      <button onclick="navigateTo('agent'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white hover:bg-slate-800">Agent Program</button>
+      <button onclick="navigateTo('contact'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white hover:bg-slate-800">Contact Us</button>
+      <div class="pt-3 grid grid-cols-2 gap-3">
+        <button onclick="openPortalModal('login'); toggleMobileMenu()" class="py-3 rounded-xl text-sm font-semibold text-white border border-slate-700">Client Login</button>
+        <button onclick="openPortalModal('signup'); toggleMobileMenu()" class="btn-primary py-3 rounded-xl text-sm">Signup Free</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN DYNAMIC VIEWPORT CONTAINER -->
+  <main id="app-views" class="min-h-screen">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOME (COMPLETE LANDING PAGE)                                -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="view-section">
+      <!-- HERO SECTION -->
+      <div class="relative overflow-hidden cyber-grid pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-800/80">
+        <!-- Ambient Radial Glows -->
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-cyan-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-20 right-0 w-[500px] h-[500px] bg-blue-600/15 rounded-full blur-[140px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid lg:grid-cols-12 gap-12 items-center">
+            <!-- Left Hero Copy -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-mono uppercase tracking-wider">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                Tier-1 Cloud Telephony • Direct SIP Trunking • A-Z Carrier
+              </div>
+
+              <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.12] tracking-tight">
+                Start Conversing Globally with <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 glow-text">Ultra-Low Latency</span> VoIP.
+              </h1>
+
+              <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+                Empower your call center, enterprise PBX, or carrier switch with instant DID provisioning, predictive auto-dialers, 8YY toll-free origination, and high-CPS A-Z SIP termination backed by 6/6 second billing.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <button onclick="openPortalModal('signup')" class="btn-primary px-7 py-4 rounded-xl text-base flex items-center gap-2">
+                  <span>Get Started Instantly</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+                <a href="#rate-calculator" class="px-7 py-4 rounded-xl text-base font-semibold text-white bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400/50 transition flex items-center gap-2">
+                  <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                  <span>Calculate Savings</span>
+                </a>
+              </div>
+
+              <!-- Key Carrier Metrics Strip -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-slate-800/80">
+                <div>
+                  <div class="font-mono font-bold text-2xl text-white">99.999%</div>
+                  <div class="text-xs text-slate-400">Redundant Uptime</div>
+                </div>
+                <div>
+                  <div class="font-mono font-bold text-2xl text-cyan-400">$0.35<span class="text-xs text-slate-400">/mo</span></div>
+                  <div class="text-xs text-slate-400">Local DID Numbers</div>
+                </div>
+                <div>
+                  <div class="font-mono font-bold text-2xl text-emerald-400">6/6 Sec</div>
+                  <div class="text-xs text-slate-400">Billing Increments</div>
+                </div>
+                <div>
+                  <div class="font-mono font-bold text-2xl text-blue-400">500+ CPS</div>
+                  <div class="text-xs text-slate-400">Dialer Burst Capacity</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Hero Live Interactive Network Topology & SIP Telemetry Visual -->
+            <div class="lg:col-span-5">
+              <div class="glass-card rounded-3xl p-6 relative overflow-hidden border border-cyan-500/25 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                    <span class="ml-2 font-mono text-xs text-slate-400">SIP-CORE-SWITCH // LIVE ROUTING</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">STIR/SHAKEN A</span>
+                </div>
+
+                <!-- Animated SVG Network Mesh -->
+                <div class="relative h-56 w-full bg-obsidian-950/90 rounded-2xl border border-slate-800/90 flex items-center justify-center overflow-hidden">
+                  <svg class="w-full h-full" viewBox="0 0 420 220" fill="none">
+                    <!-- Connection Arcs -->
+                    <path d="M65 155 Q 150 35, 210 110" stroke="#00E5FF" stroke-width="1.8" stroke-dasharray="6 6" class="animate-dash" />
+                    <path d="M210 110 Q 285 30, 355 85" stroke="#3B82F6" stroke-width="1.8" stroke-dasharray="6 6" class="animate-dash" />
+                    <path d="M210 110 Q 280 185, 350 165" stroke="#10B981" stroke-width="1.8" stroke-dasharray="6 6" class="animate-dash" />
+                    <path d="M65 70 Q 145 95, 210 110" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 4" class="animate-dash" />
+
+                    <!-- Central Core Node -->
+                    <circle cx="210" cy="110" r="34" fill="#00E5FF" fill-opacity="0.12" />
+                    <circle cx="210" cy="110" r="22" fill="#0D1526" stroke="#00E5FF" stroke-width="2.5" />
+                    <text x="210" y="107" text-anchor="middle" fill="#FFFFFF" font-size="7" font-family="JetBrains Mono" font-weight="bold">VOXBRIDGE</text>
+                    <text x="210" y="118" text-anchor="middle" fill="#00E5FF" font-size="7" font-family="JetBrains Mono">CORE SBC</text>
+
+                    <!-- Edge Nodes -->
+                    <circle cx="65" cy="70" r="14" fill="#111C33" stroke="#38BDF8" stroke-width="2" />
+                    <text x="65" y="96" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono">US-EAST POP</text>
+
+                    <circle cx="65" cy="155" r="14" fill="#111C33" stroke="#00E5FF" stroke-width="2" />
+                    <text x="65" y="181" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono">US-WEST POP</text>
+
+                    <circle cx="355" cy="85" r="14" fill="#111C33" stroke="#3B82F6" stroke-width="2" />
+                    <text x="355" y="111" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono">EU-FRA POP</text>
+
+                    <circle cx="350" cy="165" r="14" fill="#111C33" stroke="#10B981" stroke-width="2" />
+                    <text x="350" y="191" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono">A-Z CARRIERS</text>
+                  </svg>
+                </div>
+
+                <!-- Live Telemetry Mini Readouts -->
+                <div class="grid grid-cols-3 gap-3 mt-4">
+                  <div class="bg-obsidian-950/90 p-3 rounded-xl border border-slate-800">
+                    <div class="text-[10px] font-mono text-slate-400">AVG PDD</div>
+                    <div class="font-mono font-bold text-sm text-cyan-400 mt-0.5" id="live-pdd">11.4 ms</div>
+                  </div>
+                  <div class="bg-obsidian-950/90 p-3 rounded-xl border border-slate-800">
+                    <div class="text-[10px] font-mono text-slate-400">GLOBAL ASR</div>
+                    <div class="font-mono font-bold text-sm text-emerald-400 mt-0.5" id="live-asr">94.8%</div>
+                  </div>
+                  <div class="bg-obsidian-950/90 p-3 rounded-xl border border-slate-800">
+                    <div class="text-[10px] font-mono text-slate-400">CODEC SUPPORT</div>
+                    <div class="font-mono font-bold text-sm text-white mt-0.5">G.711 / OPUS</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 COMPREHENSIVE CALL CENTER SOLUTIONS PILLARS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Comprehensive Call Center Solutions</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Engineered for High-Volume Voice & Messaging</h2>
+          <p class="text-slate-400 mt-3 text-sm sm:text-base">Everything your call center, enterprise PBX, or telecom reseller needs under one unified carrier-grade cloud platform.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Pillar 1 -->
+          <div onclick="navigateTo('service-dialer')" class="glass-card rounded-2xl p-6 cursor-pointer group">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 mb-5 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white group-hover:text-cyan-400 transition">Cloud Telephony</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              Increase agent efficiency, more talk time & less wait time with automated predictive dialer solutions and Cloud IP-PBX.
+            </p>
+            <div class="mt-5 text-xs font-mono text-cyan-400 flex items-center gap-1">
+              <span>Explore Cloud PBX & Dialer</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div onclick="navigateTo('service-did')" class="glass-card rounded-2xl p-6 cursor-pointer group">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-400 mb-5 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white group-hover:text-blue-400 transition">Inbound Origination</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              Quickly find and allocate local DIDs ($0.35/mo) and toll-free 8YY numbers ($0.50/mo) to your account with instant web portal provisioning.
+            </p>
+            <div class="mt-5 text-xs font-mono text-blue-400 flex items-center gap-1">
+              <span>Search Live DIDs</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div onclick="navigateTo('service-termination')" class="glass-card rounded-2xl p-6 cursor-pointer group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 mb-5 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white group-hover:text-emerald-400 transition">Outbound Termination</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              High-quality US domestic VoIP calls, high-CPS dialer routes, toll-free termination, and wholesale A-Z SIP trunks.
+            </p>
+            <div class="mt-5 text-xs font-mono text-emerald-400 flex items-center gap-1">
+              <span>Browse A-Z Rate Deck</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div onclick="navigateTo('service-sms')" class="glass-card rounded-2xl p-6 cursor-pointer group">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-400 mb-5 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white group-hover:text-purple-400 transition">SMS / MMS Messaging</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              Multimodal business SMS/MMS connectivity with FREE inbound messages, $0.005 outbound, and real-time CRM sync.
+            </p>
+            <div class="mt-5 text-xs font-mono text-purple-400 flex items-center gap-1">
+              <span>Explore Messaging API</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM INTEGRATION & FULL 8-SERVICE SHOWCASE -->
+      <div class="bg-obsidian-900/70 border-y border-slate-800/80 py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- CRM Banner -->
+          <div class="glass-card rounded-3xl p-8 mb-14 border border-blue-500/20 flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="space-y-2 max-w-2xl">
+              <div class="text-xs font-mono uppercase tracking-wider text-cyan-400">Seamless 2-Way Real-Time Integration</div>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">Plug-and-Play with Every Major CRM & Dialer</h3>
+              <p class="text-sm text-slate-400">Instant SIP trunk peering and webhook API integration with VICIdial, GoHighLevel, Ringba, Retreaver, Salesforce, HubSpot, Zoho, and FreePBX/Asterisk.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 font-mono text-xs">
+              <span class="px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-cyan-300">VICIdial</span>
+              <span class="px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-blue-300">GoHighLevel</span>
+              <span class="px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-emerald-300">Ringba</span>
+              <span class="px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-sky-300">Salesforce</span>
+              <span class="px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-amber-300">HubSpot</span>
+              <span class="px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-purple-300">Asterisk / FreePBX</span>
+            </div>
+          </div>
+
+          <!-- What We Offer: 8 Core Services Grid -->
+          <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">What We Offer</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Complete A-to-Z Telecom Product Suite</h2>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- 1. Cloud IP-PBX -->
+            <div onclick="navigateTo('service-pbx')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-cyan-400">01 // CLOUD</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300">12+ Features</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Cloud IP-PBX</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">Multi-level IVR, call recording, whisper/barge-in, find-me/follow-me, and auto-failover.</p>
+            </div>
+
+            <!-- 2. Call Center Suite -->
+            <div onclick="navigateTo('service-dialer')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-cyan-400">02 // DIALER</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300">Predictive</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Call Center Suite</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">Predictive, Power & Preview auto dialers with AI Answering Machine Detection (AMD).</p>
+            </div>
+
+            <!-- 3. Ringless Voicemail -->
+            <div onclick="navigateTo('service-dialer')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-cyan-400">03 // OUTREACH</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300">Direct Drop</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Ringless Voicemail</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">Deliver server-to-server audio drops directly to subscriber voicemail boxes without ringing.</p>
+            </div>
+
+            <!-- 4. Virtual DID Numbers -->
+            <div onclick="navigateTo('service-did')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-blue-400">04 // INBOUND</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-300">$0.35 / mo</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Virtual DID Numbers</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">90%+ North American rate centers, Tier 1 & 2 local DIDs, LNP porting, and CNAM storage.</p>
+            </div>
+
+            <!-- 5. Toll-Free / 8YY Origination -->
+            <div onclick="navigateTo('service-tollfree-in')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-blue-400">05 // INBOUND</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-300">$0.50 / mo</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Toll-Free / 8YY Origination</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">800, 888, 877, 866, 855, 844, 833 numbers with RespOrg management & $0.013/min inbound.</p>
+            </div>
+
+            <!-- 6. Wholesale A-Z Termination -->
+            <div onclick="navigateTo('service-termination')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-emerald-400">06 // OUTBOUND</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300">Global A-Z</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Wholesale A-Z Termination</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">Direct Tier-1 international and US48 termination with high ASR/ACD and 6/6 billing.</p>
+            </div>
+
+            <!-- 7. Dialer Termination -->
+            <div onclick="navigateTo('service-termination')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-emerald-400">07 // HIGH-CPS</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300">Short Duration</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Dialer Termination</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">Engineered for high call-per-second bursts and short-duration call center traffic.</p>
+            </div>
+
+            <!-- 8. Toll-Free / 8YY Termination -->
+            <div onclick="navigateTo('service-termination')" class="glass-card rounded-2xl p-6 cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs text-emerald-400">08 // 8YY OUT</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300">Zero Surcharge</span>
+              </div>
+              <h4 class="font-display font-bold text-lg text-white">Toll-Free / 8YY Termination</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">Ultra-reliable US & Canada 8YY outbound routing with multiple underlying LECs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SAVINGS & VOIP RATE CALCULATOR -->
+      <div id="rate-calculator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="glass-card rounded-3xl p-8 lg:p-12 border border-cyan-500/30">
+          <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <!-- Sliders Input Column -->
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Interactive Cost Estimator</span>
+                <h2 class="font-display font-bold text-3xl text-white mt-1">Calculate Your Monthly Carrier Savings</h2>
+                <p class="text-sm text-slate-400 mt-1">Compare our published 6/6 wholesale rates against typical retail telecom providers.</p>
+              </div>
+
+              <!-- Slider 1: DID Count -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-sm">
+                  <span class="text-slate-300 font-medium">Active Local DID Numbers ($0.35/mo vs $1.00)</span>
+                  <span class="font-mono font-bold text-cyan-400" id="calc-did-label">50 DIDs</span>
+                </div>
+                <input type="range" id="calc-did" min="5" max="1000" step="5" value="50" oninput="recalculateSavings()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+
+              <!-- Slider 2: Inbound Minutes -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-sm">
+                  <span class="text-slate-300 font-medium">Monthly Inbound Minutes ($0.0055/min vs $0.0075)</span>
+                  <span class="font-mono font-bold text-cyan-400" id="calc-in-label">50,000 mins</span>
+                </div>
+                <input type="range" id="calc-in" min="5000" max="1000000" step="5000" value="50000" oninput="recalculateSavings()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+
+              <!-- Slider 3: Outbound Minutes -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-sm">
+                  <span class="text-slate-300 font-medium">Monthly Outbound Minutes ($0.0100/min vs $0.0150)</span>
+                  <span class="font-mono font-bold text-cyan-400" id="calc-out-label">100,000 mins</span>
+                </div>
+                <input type="range" id="calc-out" min="5000" max="1500000" step="5000" value="100000" oninput="recalculateSavings()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+
+              <!-- Slider 4: Outbound SMS -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-sm">
+                  <span class="text-slate-300 font-medium">Monthly Outbound SMS ($0.0050/msg vs $0.0075 • Inbound FREE)</span>
+                  <span class="font-mono font-bold text-cyan-400" id="calc-sms-label">25,000 msgs</span>
+                </div>
+                <input type="range" id="calc-sms" min="0" max="500000" step="2500" value="25000" oninput="recalculateSavings()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Output Summary Card -->
+            <div class="lg:col-span-5 bg-obsidian-950/90 rounded-2xl p-7 border border-slate-800 space-y-6">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <span class="text-sm text-slate-400">Typical Competition</span>
+                <span class="font-mono text-lg text-slate-400 line-through" id="calc-comp-total">$2,112.50/mo</span>
+              </div>
+
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-cyan-400" data-brand="name">Voxbridge Communications</div>
+                <div class="font-mono font-extrabold text-4xl text-white mt-1" id="calc-our-total">$1,417.50<span class="text-base font-normal text-slate-400">/mo</span></div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-emerald-300 font-medium">Your Estimated Savings</div>
+                  <div class="font-mono font-bold text-2xl text-emerald-400" id="calc-savings-dollar">$695.00 / mo</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-mono font-extrabold text-sm" id="calc-savings-pct">
+                  33% OFF
+                </div>
+              </div>
+
+              <button onclick="openPortalModal('signup')" class="btn-primary w-full py-3.5 rounded-xl text-sm">
+                Lock In These Wholesale Rates →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER TESTIMONIALS -->
+      <div class="bg-obsidian-900/50 border-t border-slate-800/80 py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Trusted by Call Centers & Carriers</span>
+            <h2 class="font-display font-bold text-3xl text-white mt-2">What Our Partners Say</h2>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex text-amber-400 text-sm">★★★★★</div>
+              <p class="text-sm text-slate-300 leading-relaxed">"Migrating our 180-seat VICIdial cluster to their high-CPS dialer termination boosted our contact rate by 19% overnight. Zero PDD lag and 6/6 billing saved us $4,200 in month one."</p>
+              <div class="pt-2 border-t border-slate-800">
+                <div class="font-semibold text-sm text-white">Marcus Vance</div>
+                <div class="text-xs text-slate-400">VP of Telephony Operations, ApexBPO Group</div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex text-amber-400 text-sm">★★★★★</div>
+              <p class="text-sm text-slate-300 leading-relaxed">"Instant DID provisioning across 45 states at $0.35/line with free inbound SMS allowed us to scale our GoHighLevel SaaS agency without waiting days for carrier approvals."</p>
+              <div class="pt-2 border-t border-slate-800">
+                <div class="font-semibold text-sm text-white">Elena Rostova</div>
+                <div class="text-xs text-slate-400">Founder, LeadPulse Cloud CRM</div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex text-amber-400 text-sm">★★★★★</div>
+              <p class="text-sm text-slate-300 leading-relaxed">"Their 24/7 NOC engineers configured custom SIP failover trunks for our healthcare Cloud IP-PBX in under 20 minutes. Rock-solid reliability and crystal clear G.711 audio."</p>
+              <div class="pt-2 border-t border-slate-800">
+                <div class="font-semibold text-sm text-white">David K. Thorne</div>
+                <div class="text-xs text-slate-400">IT Infrastructure Director, MedConnect Care</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: CLOUD IP-PBX PAGE                                           -->
+    <!-- =================================================================== -->
+    <section id="view-service-pbx" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono">CLOUD TELEPHONY // IP-PBX</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Enterprise Cloud IP-PBX</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Replace costly on-premise hardware with a fully redundant, geo-distributed Cloud IP-PBX packed with 12+ enterprise voice features, multi-level IVR, supervisor call monitoring, and native CRM webhooks.</p>
+          </div>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Deploy Cloud PBX →</button>
+        </div>
+
+        <!-- 12 PBX Advantage Features Grid -->
+        <div>
+          <h2 class="font-display font-bold text-2xl text-white mb-6">The 12 Core Cloud IP-PBX Advantages</h2>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="pbx-features-grid"></div>
+        </div>
+
+        <!-- Interactive IVR & Supervisor Call Flow Simulator -->
+        <div class="glass-card rounded-3xl p-8 border border-cyan-500/25">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-cyan-400">INTERACTIVE CALL FLOW SIMULATOR</span>
+              <h3 class="font-display font-bold text-2xl text-white">Test Live Supervisor Call Control Modes</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setPbxMode('listen')" id="pbx-btn-listen" class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-cyan-400 text-slate-950">1. LISTEN MODE</button>
+              <button onclick="setPbxMode('whisper')" id="pbx-btn-whisper" class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300">2. WHISPER COACHING</button>
+              <button onclick="setPbxMode('barge')" id="pbx-btn-barge" class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300">3. BARGE-IN CONFERENCE</button>
+            </div>
+          </div>
+          <div class="bg-obsidian-950 rounded-2xl p-6 border border-slate-800 grid md:grid-cols-3 gap-6 items-center">
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 text-center">
+              <div class="text-xs font-mono text-slate-400">INBOUND CALLER</div>
+              <div class="font-bold text-white mt-1">+1 (212) 555-0148</div>
+              <div class="text-xs text-emerald-400 mt-1">● Connected (G.711 HD)</div>
+            </div>
+            <div class="p-4 rounded-xl bg-cyan-950/30 border border-cyan-500/40 text-center">
+              <div class="text-xs font-mono text-cyan-400">SUPERVISOR CONSOLE</div>
+              <div class="font-bold text-white mt-1" id="pbx-sim-title">Silent Listen Active</div>
+              <p class="text-xs text-slate-300 mt-1" id="pbx-sim-desc">Supervisor monitors live audio stream undetected by both caller and agent for QA compliance.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 text-center">
+              <div class="text-xs font-mono text-slate-400">ASSIGNED AGENT</div>
+              <div class="font-bold text-white mt-1">Ext. 1042 — Sarah Jenkins</div>
+              <div class="text-xs text-blue-400 mt-1" id="pbx-sim-agent">Audio: Bidirectional w/ Caller</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: AUTO DIALER, CALL CENTER SUITE & RINGLESS VOICEMAIL         -->
+    <!-- =================================================================== -->
+    <section id="view-service-dialer" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono">CLOUD TELEPHONY // CALL CENTER</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Auto Dialer, Call Center & Ringless Voicemail</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Maximize agent talk time up to 48 minutes per hour with Predictive, Power, and Preview dialing algorithms, sub-second Answering Machine Detection (AMD), and direct-to-voicemail drops.</p>
+          </div>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Launch Call Center →</button>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-7 space-y-3">
+            <span class="font-mono text-xs text-cyan-400">MODE 01</span>
+            <h3 class="font-display font-bold text-xl text-white">Predictive Auto Dialer</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Dynamically adjusts dialing pacing ratios based on real-time agent availability, average handle time, and answer rates to eliminate idle agent wait time.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-7 space-y-3">
+            <span class="font-mono text-xs text-blue-400">MODE 02</span>
+            <h3 class="font-display font-bold text-xl text-white">Power & Preview Dialer</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Ideal for high-ticket B2B and compliance workflows—agents review CRM screen-pops before initiating 1-click sequential dialing.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-7 space-y-3">
+            <span class="font-mono text-xs text-emerald-400">MODE 03</span>
+            <h3 class="font-display font-bold text-xl text-white">Ringless Voicemail (RVM)</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Deliver pre-recorded audio messages directly into mobile and landline voicemail inboxes via server-to-server SIP injection without ringing the handset.</p>
+          </div>
+        </div>
+
+        <!-- Call Center Feature Matrix -->
+        <div class="glass-card rounded-3xl p-8">
+          <h3 class="font-display font-bold text-2xl text-white mb-6">Included Call Center Suite Capabilities</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ AI Answering Machine Detection</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ Real-Time Wallboard & KPIs</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ Automated DNC & TCPA Scrubbing</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ Local Presence Caller ID Rotation</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ Skills-Based ACD Call Queues</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ WebRTC Browser Softphone</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ Disposition Webhooks to CRM</div>
+            <div class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-200">✓ 100% Encrypted Call Recording</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: DID SERVICES (PRICING TABLE + LIVE DID SEARCH SIMULATOR)    -->
+    <!-- =================================================================== -->
+    <section id="view-service-did" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-xs font-mono">INBOUND ORIGINATION // LOCAL & VIRTUAL DIDS</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Wholesale DID Services</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Instant access to millions of Tier-1 and Tier-2 Direct Inward Dialing (DID) numbers covering 90%+ of North American rate centers. Includes CNAM storage, T.38 Fax, LNP porting, and 6/6 billing.</p>
+          </div>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Provision DIDs Now →</button>
+        </div>
+
+        <!-- EXACT REPLICATED DID PRICING COMPARISON TABLE -->
+        <div class="glass-card rounded-3xl overflow-hidden border border-cyan-500/30">
+          <div class="p-6 sm:p-8 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Transparent Wholesale Tariff</span>
+              <h2 class="font-display font-bold text-2xl text-white mt-1">DID Services Pricing Comparison</h2>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 font-mono text-xs border border-emerald-500/30">6/6 Sec Billing • Prepay & Postpay</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-obsidian-950/90 border-b border-slate-800 text-xs font-mono uppercase text-slate-400">
+                  <th class="py-4 px-6">Service / Tariff Item</th>
+                  <th class="py-4 px-6 text-cyan-400" data-brand="name">Voxbridge Communications</th>
+                  <th class="py-4 px-6">Typical Competition</th>
+                  <th class="py-4 px-6 text-emerald-400">Your Savings</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 text-sm">
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Phone Number (per line / month)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.35</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$1.00</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">65% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Inbound Calling (per minute)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.0055</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$0.0075</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">26% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Outbound Calling (per minute)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.0100</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$0.0150</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">33% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Inbound Messaging (SMS per msg)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-emerald-400">FREE</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$0.0075</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">100% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Outbound Messaging (SMS per msg)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.0050</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$0.0075</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">33% SAVINGS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LIVE DID NUMBER SEARCH & RESERVATION SIMULATOR -->
+        <div class="glass-card rounded-3xl p-8 border border-blue-500/30">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-blue-400">REAL-TIME INVENTORY API</span>
+              <h3 class="font-display font-bold text-2xl text-white">Live DID Number Search & Instant Allocation</h3>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <select id="did-filter-state" onchange="filterDidInventory()" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                <option value="ALL">All States / Rate Centers</option>
+                <option value="NY">New York (212 / 646)</option>
+                <option value="FL">Florida (305 / 786)</option>
+                <option value="CA">California (213 / 415)</option>
+                <option value="TX">Texas (214 / 713)</option>
+                <option value="GA">Georgia (404 / 678)</option>
+              </select>
+              <input type="text" id="did-filter-npa" onkeyup="filterDidInventory()" placeholder="Search NPA e.g. 305..." class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none font-mono" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-xs font-mono uppercase text-slate-400">
+                  <th class="py-3 px-4">DID Number</th>
+                  <th class="py-3 px-4">Rate Center / State</th>
+                  <th class="py-3 px-4">Tier</th>
+                  <th class="py-3 px-4">Capabilities</th>
+                  <th class="py-3 px-4">Monthly</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="did-inventory-body" class="divide-y divide-slate-800/70 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: TOLL-FREE / 8YY ORIGINATION                                 -->
+    <!-- =================================================================== -->
+    <section id="view-service-tollfree-in" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-xs font-mono">INBOUND ORIGINATION // 800, 888, 877, 866, 855, 844, 833</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Toll-Free / 8YY Origination</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Nationwide US & Canada Toll-Free origination with direct RespOrg control, multi-carrier LEC tandem redundancy, instant 8YY number provisioning, and true 6-second billing increments.</p>
+          </div>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Order 8YY Numbers →</button>
+        </div>
+
+        <!-- EXACT REPLICATED TOLL-FREE / 8YY PRICING TABLE -->
+        <div class="glass-card rounded-3xl overflow-hidden border border-blue-500/30">
+          <div class="p-6 sm:p-8 border-b border-slate-800">
+            <span class="text-xs font-mono uppercase tracking-wider text-blue-400">Toll-Free Tariff Schedule</span>
+            <h2 class="font-display font-bold text-2xl text-white mt-1">Toll-Free / 8YY Origination Pricing Comparison</h2>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-obsidian-950/90 border-b border-slate-800 text-xs font-mono uppercase text-slate-400">
+                  <th class="py-4 px-6">Service / Tariff Item</th>
+                  <th class="py-4 px-6 text-cyan-400" data-brand="name">Voxbridge Communications</th>
+                  <th class="py-4 px-6">Typical Competition</th>
+                  <th class="py-4 px-6 text-emerald-400">Advantage</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 text-sm">
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Phone Number (800/888/833 per line/mo)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.50</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$1.00</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">50% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Inbound Calling (per minute)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.013</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$0.020</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">35% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Outbound Calling (per minute)</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-cyan-400">$0.005</td>
+                  <td class="py-4 px-6 font-mono text-slate-400 line-through">$0.010</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs">50% SAVINGS</span></td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-4 px-6 font-medium text-white">Billing Intervals</td>
+                  <td class="py-4 px-6 font-mono font-bold text-lg text-emerald-400">Minimum 6 Sec (6/6)</td>
+                  <td class="py-4 px-6 font-mono text-slate-400">Minimum 60 Sec (60/60)</td>
+                  <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 font-mono font-bold text-xs">TRUE 6/6 BILLING</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: OUTBOUND TERMINATION & INTERACTIVE A-Z RATE DECK EXPLORER   -->
+    <!-- =================================================================== -->
+    <section id="view-service-termination" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-mono">OUTBOUND SIP TRUNKING // WHOLESALE A-Z & HIGH-CPS DIALER</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Wholesale A-Z, Dialer & 8YY Termination</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Direct Tier-1 carrier interconnects engineered for high-CPS predictive dialers, short-duration call center traffic, domestic US48 flat-rate SIP, Toll-Free 8YY termination, and global A-Z destinations with STIR/SHAKEN A-level signing.</p>
+          </div>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Request Custom Rate Deck →</button>
+        </div>
+
+        <!-- 3 Termination Tiers -->
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6 space-y-3 border-t-4 border-t-cyan-400">
+            <div class="font-mono text-xs text-cyan-400">ROUTE PROFILE A</div>
+            <h3 class="font-display font-bold text-xl text-white">High-CPS Dialer Termination</h3>
+            <p class="text-sm text-slate-400">Built for VICIdial, GoHighLevel, and predictive call centers. Zero short-duration penalties and up to 500+ CPS burst capacity.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-3 border-t-4 border-t-blue-500">
+            <div class="font-mono text-xs text-blue-400">ROUTE PROFILE B</div>
+            <h3 class="font-display font-bold text-xl text-white">Wholesale A-Z International</h3>
+            <p class="text-sm text-slate-400">Direct CLI routes to 220+ countries & territories with real-time LCR routing, 94%+ ASR, and G.711/G.729 codec support.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-3 border-t-4 border-t-emerald-400">
+            <div class="font-mono text-xs text-emerald-400">ROUTE PROFILE C</div>
+            <h3 class="font-display font-bold text-xl text-white">Toll-Free / 8YY Termination</h3>
+            <p class="text-sm text-slate-400">Multi-tandem US & Canada 8YY termination with instant failover and ultra-competitive per-minute rates starting at $0.005/min.</p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SEARCHABLE A-Z RATE DECK EXPLORER -->
+        <div class="glass-card rounded-3xl p-8 border border-emerald-500/25">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-emerald-400">LIVE CARRIER TARIFF FEED</span>
+              <h3 class="font-display font-bold text-2xl text-white">Interactive A-Z & US Dialer Rate Deck Explorer</h3>
+            </div>
+            <input type="text" id="rate-search-input" onkeyup="filterRateDeck()" placeholder="Search country, prefix (e.g. 1, 44, 971) or route..." class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white w-full md:w-80 focus:border-emerald-400 focus:outline-none font-mono" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-xs font-mono uppercase text-slate-400">
+                  <th class="py-3 px-4">Destination / Route</th>
+                  <th class="py-3 px-4">Dial Prefix</th>
+                  <th class="py-3 px-4">Route Class</th>
+                  <th class="py-3 px-4">Rate / Min</th>
+                  <th class="py-3 px-4">Billing</th>
+                  <th class="py-3 px-4">Avg ASR / ACD</th>
+                </tr>
+              </thead>
+              <tbody id="rate-deck-body" class="divide-y divide-slate-800/70 text-sm font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 7: SMS / MMS MESSAGING API                                     -->
+    <!-- =================================================================== -->
+    <section id="view-service-sms" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-400 text-xs font-mono">OMNICHANNEL MESSAGING // SMS & MMS</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Business SMS & MMS API</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Enable 2-way SMS & MMS on all your local DIDs and Toll-Free numbers. Enjoy FREE inbound SMS, $0.0050 outbound messaging, 10DLC campaign registration assistance, and RESTful webhook delivery.</p>
+          </div>
+          <button onclick="openPortalModal('signup')" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Get API Keys →</button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <div class="glass-card rounded-2xl p-6">
+              <h3 class="font-display font-bold text-lg text-white">✓ 100% Free Inbound SMS</h3>
+              <p class="text-sm text-slate-400 mt-1">Receive unlimited customer replies on your local and toll-free DIDs with zero per-message inbound fees.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <h3 class="font-display font-bold text-lg text-white">✓ Direct CRM & Webhook Sync</h3>
+              <p class="text-sm text-slate-400 mt-1">Native connectors for GoHighLevel, HubSpot, Salesforce, and custom SMPP / HTTP REST endpoints.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <h3 class="font-display font-bold text-lg text-white">✓ High-Throughput 10DLC & Toll-Free Verification</h3>
+              <p class="text-sm text-slate-400 mt-1">Fast-track TCR brand & campaign vetting for maximum carrier deliverability.</p>
+            </div>
+          </div>
+
+          <div class="bg-obsidian-950 rounded-2xl p-6 border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+            <div class="text-cyan-400 mb-3">// POST https://api.voxbridgecommunications.com/v2/messages</div>
+<pre class="leading-relaxed text-emerald-300">{
+  "from": "+13055550199",
+  "to": "+12125550142",
+  "text": "Your appointment with Voxbridge Communications is confirmed for 2:00 PM EST.",
+  "webhook_url": "https://crm.yourdomain.com/hooks/sms-dlr",
+  "status": "QUEUED_TIER1_SMPP",
+  "cost": "$0.0050"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 8: ABOUT US TAB                                                -->
+    <!-- =================================================================== -->
+    <section id="view-about" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="max-w-3xl space-y-4">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono">ABOUT OUR CARRIER NETWORK</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Connecting Businesses Across the Globe</h1>
+          <p class="text-slate-300 text-base leading-relaxed">
+            <span data-brand="name">Voxbridge Communications</span> is a next-generation wholesale VoIP carrier and cloud communications platform engineered to eliminate telecom complexity, inflated per-minute rates, and rigid legacy contracts.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-7 space-y-3">
+            <div class="text-cyan-400 font-mono text-xs">01 // GLOBAL COVERAGE</div>
+            <h3 class="font-display font-bold text-xl text-white">Worldwide Reach & Footprint</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Direct interconnects spanning 90%+ of North American rate centers and 220+ international A-Z countries via geo-redundant Session Border Controllers (SBCs).</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-7 space-y-3">
+            <div class="text-blue-400 font-mono text-xs">02 // INDUSTRY EXPERIENCE</div>
+            <h3 class="font-display font-bold text-xl text-white">Decades of Telecom Engineering</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Our 24/7/365 Network Operations Center (NOC) actively monitors MOS voice quality, PDD latency, and ASR performance around the clock.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-7 space-y-3">
+            <div class="text-emerald-400 font-mono text-xs">03 // STRATEGIC ALLIANCES</div>
+            <h3 class="font-display font-bold text-xl text-white">Tier-1 Carrier Partnerships</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Multi-homed peering with major Underlying LECs and Tier-1 global carriers guarantees automatic sub-second route failover.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 9: AGENT PROGRAM TAB (COMMISSION CALCULATOR + APPLICATION)     -->
+    <!-- =================================================================== -->
+    <section id="view-agent" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800 pb-10">
+          <div class="space-y-3 max-w-3xl">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-mono">CHANNEL PARTNER & RESELLER PROGRAM</span>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Earn Lifetime Recurring Residual Commissions</h1>
+            <p class="text-slate-300 text-base leading-relaxed">Partner with <span data-brand="name">Voxbridge Communications</span> to monetize your call center, IT, CRM, or MSP network. Enjoy our Fast Start Commission Program, evergreen monthly residuals, and a dedicated Partner Portal.</p>
+          </div>
+          <a href="#agent-apply" class="btn-primary px-6 py-3.5 rounded-xl text-sm shrink-0">Become an Agent →</a>
+        </div>
+
+        <!-- Partner Benefits Grid -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="glass-card rounded-2xl p-6">
+            <div class="font-mono text-xs text-cyan-400 mb-2">FAST START BONUS</div>
+            <h3 class="font-display font-bold text-lg text-white">Upfront & Monthly Residuals</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Earn up to 20% recurring monthly commissions on every minute, DID, and Cloud PBX seat your clients use.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6">
+            <div class="font-mono text-xs text-blue-400 mb-2">DEDICATED SUPPORT</div>
+            <h3 class="font-display font-bold text-lg text-white">Channel Sales & Solutions Engineers</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">We join your discovery calls, architect the SIP/PBX solution, and handle onboarding while you collect residuals.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6">
+            <div class="font-mono text-xs text-emerald-400 mb-2">PARTNER PORTAL</div>
+            <h3 class="font-display font-bold text-lg text-white">Real-Time Quotes & Reporting</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Generate instant client quotes, track order provisioning, and view transparent monthly commission statements.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6">
+            <div class="font-mono text-xs text-purple-400 mb-2">PERFORMANCE REWARDS</div>
+            <h3 class="font-display font-bold text-lg text-white">Tiered Accelerator Bonuses</h3>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Unlock higher residual tiers and quarterly cash SPIFFs as your active monthly billed revenue grows.</p>
+          </div>
+        </div>
+
+        <!-- Interactive Agent Commission Estimator + Application Form -->
+        <div id="agent-apply" class="grid lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-6 glass-card rounded-3xl p-8 space-y-6 border border-emerald-500/25">
+            <span class="text-xs font-mono text-emerald-400">PARTNER EARNINGS ESTIMATOR</span>
+            <h3 class="font-display font-bold text-2xl text-white">Estimate Your Monthly Residual Income</h3>
+
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-300">Referred Accounts</span>
+                <span class="font-mono font-bold text-cyan-400" id="agent-accts-label">10 Accounts</span>
+              </div>
+              <input type="range" id="agent-accts" min="1" max="100" value="10" oninput="recalculateAgentEarnings()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-300">Avg. Monthly Telecom Spend per Client</span>
+                <span class="font-mono font-bold text-cyan-400" id="agent-spend-label">$2,500 / mo</span>
+              </div>
+              <input type="range" id="agent-spend" min="500" max="15000" step="250" value="2500" oninput="recalculateAgentEarnings()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+
+            <div class="p-6 rounded-2xl bg-obsidian-950 border border-slate-800 space-y-2">
+              <div class="text-xs font-mono text-slate-400">ESTIMATED RECURRING MONTHLY COMMISSION (18% TIER)</div>
+              <div class="font-mono font-extrabold text-4xl text-emerald-400" id="agent-monthly-payout">$4,500 / mo</div>
+              <div class="text-xs font-mono text-slate-400" id="agent-annual-payout">$54,000 / year passive residual income</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 glass-card rounded-3xl p-8">
+            <h3 class="font-display font-bold text-2xl text-white mb-2">Apply to Join the Agent Program</h3>
+            <p class="text-sm text-slate-400 mb-6">Instant partner portal access upon approval within 24 business hours.</p>
+            <form onsubmit="handleAgentSubmit(event)" class="space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Full Name" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                <input type="text" required placeholder="Agency / Company Name" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <input type="email" required placeholder="Work Email" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                <input type="tel" required placeholder="Phone Number" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <select class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-300 focus:border-cyan-400 focus:outline-none">
+                <option>Primary Focus: Call Center / BPO Consulting</option>
+                <option>Primary Focus: CRM / GoHighLevel SaaS Agency</option>
+                <option>Primary Focus: Telecom Master Agent / MSP</option>
+                <option>Primary Focus: VoIP Reseller / White-Label</option>
+              </select>
+              <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-sm">Submit Partner Application</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 10: CONTACT US TAB                                             -->
+    <!-- =================================================================== -->
+    <section id="view-contact" class="view-section hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="max-w-3xl space-y-3">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono">24/7 SALES & NOC ENGINEERING</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Contact Our Telecom Specialists</h1>
+          <p class="text-slate-300 text-base">Need custom high-volume SIP rates, LNP port-in assistance, or a live Cloud IP-PBX demo? Reach our team anytime.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-5 space-y-5">
+            <div class="glass-card rounded-2xl p-6">
+              <div class="text-xs font-mono text-cyan-400">SALES & CUSTOM RATE DECKS</div>
+              <div class="font-semibold text-white mt-1" data-brand="salesEmail">sales@voxbridgecommunications.com</div>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <div class="text-xs font-mono text-emerald-400">24/7 NOC & TECHNICAL SUPPORT</div>
+              <div class="font-semibold text-white mt-1" data-brand="supportEmail">support@voxbridgecommunications.com</div>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <div class="text-xs font-mono text-emerald-400">24/7 NOC & TECHNICAL SUPPORT</div>
+              <div class="font-semibold text-white mt-1" data-brand="supportEmail">noc@hotlinetelecom.com</div>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <div class="text-xs font-mono text-blue-400">TOLL-FREE CARRIER DESK</div>
+              <div class="font-semibold text-white mt-1" data-brand="phoneDisplay">+1 (888) 555-0194</div>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <div class="text-xs font-mono text-purple-400">HEADQUARTERS</div>
+              <div class="font-semibold text-white mt-1" data-brand="address">1100 Brickell Bay Drive, Suite 2400, Miami, FL 33131, USA</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 glass-card rounded-3xl p-8">
+            <h3 class="font-display font-bold text-2xl text-white mb-6">Send Us a Message / Request SIP Test Trunk</h3>
+            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Your Name" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                <input type="email" required placeholder="Business Email" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <input type="tel" required placeholder="Phone Number" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                <select class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-300 focus:border-cyan-400 focus:outline-none">
+                  <option>Service: Wholesale A-Z / Dialer Termination</option>
+                  <option>Service: Local DIDs & Toll-Free 8YY</option>
+                  <option>Service: Cloud IP-PBX & Auto Dialer</option>
+                  <option>Service: SMS / MMS API</option>
+                </select>
+              </div>
+              <textarea rows="4" required placeholder="Tell us about your monthly minute volume, CPS requirements, or CRM setup..." class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none"></textarea>
+              <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-sm">Submit Inquiry & Open Priority Ticket</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ENTERPRISE FOOTER (ZERO DEAD LINKS - ALL POLICIES & TABS WIRED)       -->
+  <!-- ===================================================================== -->
+  <footer class="bg-obsidian-950 border-t border-slate-800/90 pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
+        <!-- Col 1: Brand -->
+        <div class="space-y-4">
+          <div class="font-display font-extrabold text-xl text-white" data-brand="name">Voxbridge Communications</div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Carrier-grade Cloud Telephony, Predictive Auto Dialers, Wholesale A-Z SIP Termination, and Instant DID / 8YY Origination with 6/6 billing.
+          </p>
+          <div class="text-xs font-mono text-cyan-400" data-brand="phoneDisplay">+1 (888) 555-0194</div>
+        </div>
+
+        <!-- Col 2: Cloud Telephony & Inbound -->
+        <div class="space-y-2.5 text-sm">
+          <div class="font-mono text-xs uppercase tracking-wider text-white mb-3">Cloud & Inbound</div>
+          <button onclick="navigateTo('service-pbx')" class="block text-slate-400 hover:text-cyan-400 transition">Cloud IP-PBX</button>
+          <button onclick="navigateTo('service-dialer')" class="block text-slate-400 hover:text-cyan-400 transition">Auto Dialer & Call Center</button>
+          <button onclick="navigateTo('service-dialer')" class="block text-slate-400 hover:text-cyan-400 transition">Ringless Voicemail</button>
+          <button onclick="navigateTo('service-did')" class="block text-slate-400 hover:text-cyan-400 transition">DID Services ($0.35/mo)</button>
+          <button onclick="navigateTo('service-tollfree-in')" class="block text-slate-400 hover:text-cyan-400 transition">Toll-Free / 8YY Origination</button>
+        </div>
+
+        <!-- Col 3: Outbound & Partners -->
+        <div class="space-y-2.5 text-sm">
+          <div class="font-mono text-xs uppercase tracking-wider text-white mb-3">Outbound & Company</div>
+          <button onclick="navigateTo('service-termination')" class="block text-slate-400 hover:text-cyan-400 transition">Wholesale A-Z Termination</button>
+          <button onclick="navigateTo('service-termination')" class="block text-slate-400 hover:text-cyan-400 transition">High-CPS Dialer Termination</button>
+          <button onclick="navigateTo('service-sms')" class="block text-slate-400 hover:text-cyan-400 transition">SMS / MMS Messaging API</button>
+          <button onclick="navigateTo('agent')" class="block text-slate-400 hover:text-cyan-400 transition">Agent Partner Program</button>
+          <button onclick="navigateTo('about')" class="block text-slate-400 hover:text-cyan-400 transition">About Us</button>
+        </div>
+
+        <!-- Col 4: Legal & Compliance -->
+        <div class="space-y-2.5 text-sm">
+          <div class="font-mono text-xs uppercase tracking-wider text-white mb-3">Compliance & Legal</div>
+          <button onclick="openLegalModal('aup')" class="block text-slate-400 hover:text-cyan-400 transition">Acceptable Use Policy (AUP)</button>
+          <button onclick="openLegalModal('subpoena')" class="block text-slate-400 hover:text-cyan-400 transition">Subpoenas & Court Orders</button>
+          <button onclick="openLegalModal('sla')" class="block text-slate-400 hover:text-cyan-400 transition">Support & Network SLA</button>
+          <button onclick="openPortalModal('dashboard')" class="block text-cyan-400 hover:underline transition pt-1 font-mono text-xs">Launch Live SIP Portal Demo →</button>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div>© <span id="copyright-year">2026</span> <span data-brand="name">Voxbridge Communications</span>. All rights reserved. STIR/SHAKEN & FCC Registered Carrier.</div>
+        <div class="font-mono">6/6 SEC BILLING • 24/7 NOC • TIER-1 SIP</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- CLIENT PORTAL / LOGIN / SIGNUP / LIVE SIP TRUNK DEMO MODAL            -->
+  <!-- ===================================================================== -->
+  <div id="portal-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-3xl max-w-3xl w-full p-6 sm:p-8 relative shadow-2xl my-8">
+      <button onclick="closePortalModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+
+      <!-- Modal Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-4 mb-6">
+        <button onclick="switchPortalTab('login')" id="ptab-login" class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-cyan-400 text-slate-950">CLIENT LOGIN</button>
+        <button onclick="switchPortalTab('signup')" id="ptab-signup" class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300">CREATE ACCOUNT</button>
+        <button onclick="switchPortalTab('dashboard')" id="ptab-dashboard" class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slate-800 text-emerald-400 border border-emerald-500/30">LIVE SIP PORTAL SANDBOX</button>
+      </div>
+
+      <!-- Tab 1: Login -->
+      <div id="pview-login" class="space-y-4">
+        <h3 class="font-display font-bold text-2xl text-white">Client Billing & SIP Trunk Login</h3>
+        <p class="text-sm text-slate-400">Access your live CDRs, DID inventory, IP authentication trunks, and auto-recharge settings.</p>
+        <form onsubmit="handlePortalAuth(event, 'Logged into Client SIP Portal')" class="space-y-4">
+          <input type="email" required placeholder="Account Email" value="noc@enterprise-client.com" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white" />
+          <input type="password" required placeholder="Password" value="••••••••••••" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white" />
+          <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-sm">Sign In to Carrier Portal</button>
+        </form>
+      </div>
+
+      <!-- Tab 2: Signup -->
+      <div id="pview-signup" class="hidden space-y-4">
+        <h3 class="font-display font-bold text-2xl text-white">Create Instant Wholesale SIP Account</h3>
+        <p class="text-sm text-slate-400">Get immediate access to $0.35 DIDs, 6/6 billing, and free test credit.</p>
+        <form onsubmit="handlePortalAuth(event, 'Account Created! Redirecting to SIP Sandbox...')" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input type="text" required placeholder="Full Name" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white" />
+            <input type="text" required placeholder="Company Name" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input type="email" required placeholder="Work Email" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white" />
+            <input type="tel" required placeholder="Phone Number" class="bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white" />
+          </div>
+          <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-sm">Provision My SIP Account →</button>
+        </form>
+      </div>
+
+      <!-- Tab 3: Interactive Live SIP Portal Sandbox -->
+      <div id="pview-dashboard" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian-950 p-4 rounded-2xl border border-slate-800">
+          <div>
+            <div class="text-xs font-mono text-slate-400">ACCOUNT BALANCE</div>
+            <div class="font-mono font-bold text-2xl text-emerald-400">$1,248.60 USD</div>
+          </div>
+          <div>
+            <div class="text-xs font-mono text-slate-400">PRIMARY SIP PROXY</div>
+            <div class="font-mono text-sm text-cyan-400">sip.us-east.voxbridgecommunications.com:5060</div>
+          </div>
+          <div>
+            <div class="text-xs font-mono text-slate-400">CPS LIMIT</div>
+            <div class="font-mono text-sm text-white">250 CPS (Active)</div>
+          </div>
+        </div>
+
+        <div class="bg-obsidian-950 p-4 rounded-2xl border border-slate-800 space-y-3">
+          <div class="text-xs font-mono text-cyan-400">IP AUTHENTICATION WHITELIST</div>
+          <div class="flex gap-2">
+            <input type="text" id="new-ip-input" placeholder="Enter PBX Public IP e.g. 198.51.100.42" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" />
+            <button onclick="addWhitelistIp()" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-mono font-bold text-xs">+ Whitelist IP</button>
+          </div>
+          <div id="ip-list" class="flex flex-wrap gap-2 font-mono text-xs pt-1">
+            <span class="px-3 py-1 rounded-lg bg-slate-800 text-emerald-400">● 203.0.113.14 (VICIdial-01)</span>
+            <span class="px-3 py-1 rounded-lg bg-slate-800 text-emerald-400">● 192.0.2.88 (FreePBX-Main)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL POLICY MODAL -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-7 relative space-y-4">
+      <button onclick="document.getElementById('legal-modal').classList.add('hidden')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      <h3 id="legal-title" class="font-display font-bold text-2xl text-white">Policy</h3>
+      <div id="legal-body" class="text-sm text-slate-300 leading-relaxed space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-obsidian-900 border border-cyan-400/50 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Action completed!</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & INTERACTIVE DATA                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Apply Brand Config across DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-brand]').forEach(el => {
+        const key = el.getAttribute('data-brand');
+        if (BRAND_CONFIG[key]) el.textContent = BRAND_CONFIG[key];
+      });
+      document.querySelectorAll('[data-brand-email]').forEach(el => {
+        const key = el.getAttribute('data-brand-email');
+        el.href = `mailto:${BRAND_CONFIG[key]}`;
+        el.querySelector('span').textContent = BRAND_CONFIG[key];
+      });
+      document.querySelectorAll('[data-brand-phone]').forEach(el => {
+        const key = el.getAttribute('data-brand-phone');
+        el.href = `tel:${BRAND_CONFIG.phoneRaw}`;
+        el.querySelector('span').textContent = BRAND_CONFIG[key];
+      });
+      document.getElementById('copyright-year').textContent = new Date().getFullYear();
+
+      renderPbxFeatures();
+      filterDidInventory();
+      filterRateDeck();
+      recalculateSavings();
+      recalculateAgentEarnings();
+    });
+
+    // 2. SPA Multi-Tab Navigation
+    function navigateTo(viewId) {
+      if (viewId === 'services-overview') viewId = 'service-did';
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.remove('hidden');
+
+      // Highlight nav button
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-cyan-400', 'bg-cyan-400/10');
+        btn.classList.add('text-slate-300');
+      });
+      const activeKey = viewId.startsWith('service-') ? 'services' : viewId;
+      const activeBtn = document.getElementById('nav-' + activeKey);
+      if (activeBtn) {
+        activeBtn.classList.add('text-cyan-400', 'bg-cyan-400/10');
+        activeBtn.classList.remove('text-slate-300');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // 3. Toast Notification Helper (Replaces alert())
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3600);
+    }
+
+    // 4. Live Telemetry Subtle Jitter
+    setInterval(() => {
+      const pdd = (10.8 + Math.random() * 1.4).toFixed(1);
+      const asr = (94.3 + Math.random() * 0.9).toFixed(1);
+      const pddEl = document.getElementById('live-pdd');
+      const asrEl = document.getElementById('live-asr');
+      if (pddEl) pddEl.textContent = pdd + ' ms';
+      if (asrEl) asrEl.textContent = asr + '%';
+    }, 3000);
+
+    // 5. Home Savings Calculator
+    function recalculateSavings() {
+      const dids = Number(document.getElementById('calc-did').value);
+      const inMins = Number(document.getElementById('calc-in').value);
+      const outMins = Number(document.getElementById('calc-out').value);
+      const smsCount = Number(document.getElementById('calc-sms').value);
+
+      document.getElementById('calc-did-label').textContent = dids.toLocaleString() + ' DIDs';
+      document.getElementById('calc-in-label').textContent = inMins.toLocaleString() + ' mins';
+      document.getElementById('calc-out-label').textContent = outMins.toLocaleString() + ' mins';
+      document.getElementById('calc-sms-label').textContent = smsCount.toLocaleString() + ' msgs';
+
+      const ourCost = (dids * 0.35) + (inMins * 0.0055) + (outMins * 0.0100) + (smsCount * 0.0050);
+      const compCost = (dids * 1.00) + (inMins * 0.0075) + (outMins * 0.0150) + (smsCount * 0.0075);
+      const savings = Math.max(0, compCost - ourCost);
+      const pct = compCost > 0 ? Math.round((savings / compCost) * 100) : 0;
+
+      document.getElementById('calc-comp-total').textContent = '$' + compCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '/mo';
+      document.getElementById('calc-our-total').innerHTML = '$' + ourCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '<span class="text-base font-normal text-slate-400">/mo</span>';
+      document.getElementById('calc-savings-dollar').textContent = '$' + savings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' / mo';
+      document.getElementById('calc-savings-pct').textContent = pct + '% OFF';
+    }
+
+    // 6. Cloud IP-PBX 12 Features & Call Flow Simulator
+    const PBX_FEATURES = [
+      { title: "Call Routing", desc: "Time-of-day, geo-location, caller-ID, and skills-based intelligent SIP routing." },
+      { title: "Call Recordings", desc: "Automatic cloud archival with instant playback, download, and AES-256 encryption." },
+      { title: "System Integration", desc: "Open REST APIs and SIP trunking for seamless hybrid PBX interoperability." },
+      { title: "IVR / Auto Attendant", desc: "Multi-level voice menus with custom audio greetings and DTMF / speech routing." },
+      { title: "Call Forwarding", desc: "Instant unconditional, busy, or no-answer forwarding to mobile or external SIP URIs." },
+      { title: "Work Agile", desc: "Connect from desktop IP phones, iOS/Android apps, or WebRTC browser clients anywhere." },
+      { title: "Auto Failover", desc: "Automatic sub-second rerouting to backup numbers or POPs if local internet drops." },
+      { title: "Conference Calls", desc: "HD multi-party audio bridges with moderator PINs and mute/record controls." },
+      { title: "Voicemail & Fax to Email", desc: "Receive WAV audio voicemails and PDF T.38 faxes directly in your inbox." },
+      { title: "Listen / Whisper / Barge-In", desc: "Real-time supervisor QA monitoring, live agent coaching, and 3-way intervention." },
+      { title: "Find Me / Follow Me", desc: "Ring multiple extensions or mobile devices sequentially or simultaneously." },
+      { title: "CRM Integration", desc: "Automatic screen-pops, click-to-dial, and call logging inside major CRMs." }
+    ];
+
+    function renderPbxFeatures() {
+      const grid = document.getElementById('pbx-features-grid');
+      if (!grid) return;
+      grid.innerHTML = PBX_FEATURES.map((f, idx) => `
+        <div class="glass-card rounded-2xl p-5">
+          <div class="font-mono text-xs text-cyan-400 mb-1.5">FEATURE ${String(idx + 1).padStart(2, '0')}</div>
+          <h4 class="font-display font-bold text-lg text-white">${f.title}</h4>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${f.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function setPbxMode(mode) {
+      ['listen', 'whisper', 'barge'].forEach(m => {
+        const btn = document.getElementById('pbx-btn-' + m);
+        btn.className = m === mode
+          ? 'px-4 py-2 rounded-xl text-xs font-mono font-bold bg-cyan-400 text-slate-950'
+          : 'px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300';
+      });
+      const title = document.getElementById('pbx-sim-title');
+      const desc = document.getElementById('pbx-sim-desc');
+      const agent = document.getElementById('pbx-sim-agent');
+      if (mode === 'listen') {
+        title.textContent = 'Silent Listen Active';
+        desc.textContent = 'Supervisor monitors live audio stream undetected by both caller and agent for QA compliance.';
+        agent.textContent = 'Audio: Bidirectional w/ Caller';
+      } else if (mode === 'whisper') {
+        title.textContent = 'Whisper Coaching Active';
+        desc.textContent = 'Supervisor speaks privately into the agent’s headset to guide the sale—caller cannot hear supervisor.';
+        agent.textContent = 'Audio: Hearing Caller + Supervisor';
+      } else {
+        title.textContent = '3-Way Barge-In Active';
+        desc.textContent = 'Supervisor joins the live conversation as an active participant to assist or close escalations.';
+        agent.textContent = 'Audio: Full 3-Party Bridge';
+      }
+    }
+
+    // 7. Live DID Search Simulator
+    const DID_SAMPLE_INVENTORY = [
+      { num: "+1 (212) 555-0181", state: "NY", city: "New York City, NY", tier: "Tier 1", caps: "Voice • SMS • MMS • T.38", price: "$0.35" },
+      { num: "+1 (646) 555-0144", state: "NY", city: "Manhattan, NY", tier: "Tier 1", caps: "Voice • SMS • CNAM", price: "$0.35" },
+      { num: "+1 (305) 555-0192", state: "FL", city: "Miami, FL", tier: "Tier 1", caps: "Voice • SMS • MMS • T.38", price: "$0.35" },
+      { num: "+1 (786) 555-0119", state: "FL", city: "Coral Gables, FL", tier: "Tier 2", caps: "Voice • SMS", price: "$0.35" },
+      { num: "+1 (213) 555-0167", state: "CA", city: "Los Angeles, CA", tier: "Tier 1", caps: "Voice • SMS • MMS", price: "$0.35" },
+      { num: "+1 (415) 555-0133", state: "CA", city: "San Francisco, CA", tier: "Tier 1", caps: "Voice • SMS • CNAM", price: "$0.35" },
+      { num: "+1 (214) 555-0175", state: "TX", city: "Dallas, TX", tier: "Tier 1", caps: "Voice • SMS • MMS", price: "$0.35" },
+      { num: "+1 (404) 555-0158", state: "GA", city: "Atlanta, GA", tier: "Tier 1", caps: "Voice • SMS • T.38", price: "$0.35" }
+    ];
+
+    function filterDidInventory() {
+      const state = document.getElementById('did-filter-state').value;
+      const npa = document.getElementById('did-filter-npa').value.trim();
+      const tbody = document.getElementById('did-inventory-body');
+      if (!tbody) return;
+
+      const filtered = DID_SAMPLE_INVENTORY.filter(item => {
+        const matchState = state === 'ALL' || item.state === state;
+        const matchNpa = !npa || item.num.includes(npa) || item.city.toLowerCase().includes(npa.toLowerCase());
+        return matchState && matchNpa;
+      });
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3.5 px-4 font-mono font-bold text-white">${item.num}</td>
+          <td class="py-3.5 px-4 text-slate-300">${item.city}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-mono text-xs">${item.tier}</span></td>
+          <td class="py-3.5 px-4 text-xs text-slate-400">${item.caps}</td>
+          <td class="py-3.5 px-4 font-mono font-bold text-emerald-400">${item.price}</td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="reserveDid('${item.num}')" class="px-3.5 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 font-mono text-xs font-bold transition">
+              Allocate →
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function reserveDid(num) {
+      showToast(`Reserved ${num} at $0.35/mo! Complete signup to activate SIP routing.`);
+      openPortalModal('signup');
+    }
+
+    // 8. A-Z & US Dialer Rate Deck Explorer
+    const RATE_DECK_DATA = [
+      { dest: "USA — Domestic US48 Conversational", prefix: "1", cls: "Tier-1 CLI", rate: "$0.0085", bill: "6/6", stats: "96.2% / 4m 18s" },
+      { dest: "USA — High-CPS Predictive Dialer", prefix: "1", cls: "Short-Duration", rate: "$0.0100", bill: "6/6", stats: "94.5% / 1m 12s" },
+      { dest: "USA & Canada — Toll-Free 8YY Outbound", prefix: "1-800..888", cls: "Multi-LEC", rate: "$0.0050", bill: "6/6", stats: "98.1% / 5m 40s" },
+      { dest: "Canada — All Provinces Tier-1", prefix: "1", cls: "Direct CLI", rate: "$0.0045", bill: "6/6", stats: "95.8% / 3m 50s" },
+      { dest: "United Kingdom — Landline & Mobile", prefix: "44", cls: "Direct CLI", rate: "$0.0110", bill: "6/6", stats: "93.4% / 3m 15s" },
+      { dest: "Australia — Fixed & Mobile", prefix: "61", cls: "Tier-1 CLI", rate: "$0.0145", bill: "6/6", stats: "92.9% / 3m 05s" },
+      { dest: "Germany — Fixed & Mobile", prefix: "49", cls: "EU Direct", rate: "$0.0125", bill: "6/6", stats: "94.1% / 3m 42s" },
+      { dest: "United Arab Emirates — Mobile", prefix: "971", cls: "Premium CLI", rate: "$0.0890", bill: "6/6", stats: "89.7% / 2m 50s" },
+      { dest: "Mexico — Fixed & Mobile", prefix: "52", cls: "Direct CLI", rate: "$0.0095", bill: "6/6", stats: "91.8% / 3m 10s" },
+      { dest: "India — All Regions CLI", prefix: "91", cls: "Direct CLI", rate: "$0.0160", bill: "6/6", stats: "90.4% / 4m 05s" }
+    ];
+
+    function filterRateDeck() {
+      const q = (document.getElementById('rate-search-input')?.value || '').toLowerCase();
+      const tbody = document.getElementById('rate-deck-body');
+      if (!tbody) return;
+
+      const filtered = RATE_DECK_DATA.filter(r =>
+        r.dest.toLowerCase().includes(q) || r.prefix.includes(q) || r.cls.toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3.5 px-4 font-sans font-semibold text-white">${r.dest}</td>
+          <td class="py-3.5 px-4 text-slate-400">+${r.prefix}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-xs">${r.cls}</span></td>
+          <td class="py-3.5 px-4 font-bold text-cyan-400">${r.rate}</td>
+          <td class="py-3.5 px-4 text-slate-300">${r.bill}</td>
+          <td class="py-3.5 px-4 text-slate-400">${r.stats}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 9. Agent Program Residual Calculator & Form
+    function recalculateAgentEarnings() {
+      const accts = Number(document.getElementById('agent-accts').value);
+      const spend = Number(document.getElementById('agent-spend').value);
+      document.getElementById('agent-accts-label').textContent = accts + ' Accounts';
+      document.getElementById('agent-spend-label').textContent = '$' + spend.toLocaleString() + ' / mo';
+
+      const monthly = accts * spend * 0.18;
+      const annual = monthly * 12;
+      document.getElementById('agent-monthly-payout').textContent = '$' + monthly.toLocaleString() + ' / mo';
+      document.getElementById('agent-annual-payout').textContent = '$' + annual.toLocaleString() + ' / year passive residual income';
+    }
+
+    function handleAgentSubmit(e) {
+      e.preventDefault();
+      showToast('Partner Application Received! Check your email for Partner Portal credentials.');
+      e.target.reset();
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const ticketId = 'NOC-' + Math.floor(100000 + Math.random() * 900000);
+      showToast(`Ticket #${ticketId} created! A Carrier Specialist will reply within 15 mins.`);
+      e.target.reset();
+    }
+
+    // 10. Client Portal Modal & Sandbox Controls
+    function openPortalModal(tab = 'login') {
+      document.getElementById('portal-modal').classList.remove('hidden');
+      switchPortalTab(tab);
+    }
+
+    function closePortalModal() {
+      document.getElementById('portal-modal').classList.add('hidden');
+    }
+
+    function switchPortalTab(tab) {
+      ['login', 'signup', 'dashboard'].forEach(t => {
+        document.getElementById('pview-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('ptab-' + t);
+        if (t === tab) {
+          btn.classList.add('bg-cyan-400', 'text-slate-950');
+          btn.classList.remove('bg-slate-800', 'text-slate-300', 'text-emerald-400');
+        } else {
+          btn.classList.remove('bg-cyan-400', 'text-slate-950');
+          btn.classList.add('bg-slate-800', t === 'dashboard' ? 'text-emerald-400' : 'text-slate-300');
+        }
+      });
+    }
+
+    function handlePortalAuth(e, msg) {
+      e.preventDefault();
+      showToast(msg);
+      switchPortalTab('dashboard');
+    }
+
+    function addWhitelistIp() {
+      const input = document.getElementById('new-ip-input');
+      const ip = input.value.trim();
+      if (!ip) return;
+      const chip = document.createElement('span');
+      chip.className = 'px-3 py-1 rounded-lg bg-slate-800 text-cyan-400';
+      chip.textContent = `● ${ip} (Live Trunk)`;
+      document.getElementById('ip-list').appendChild(chip);
+      input.value = '';
+      showToast(`IP ${ip} whitelisted on Core SBCs!`);
+    }
+
+    // 11. Legal Modals
+    function openLegalModal(type) {
+      const titleEl = document.getElementById('legal-title');
+      const bodyEl = document.getElementById('legal-body');
+      if (type === 'aup') {
+        titleEl.textContent = 'Acceptable Use Policy (AUP)';
+        bodyEl.innerHTML = `<p>All traffic traversing ${BRAND_CONFIG.name} SIP trunks must comply with FCC, TCPA, TRACED Act, and STIR/SHAKEN caller ID authentication regulations. Illegal robocalling, caller ID spoofing, or emergency 911 abuse results in immediate trunk suspension.</p>`;
+      } else if (type === 'subpoena') {
+        titleEl.textContent = 'Subpoenas & Law Enforcement Requests';
+        bodyEl.innerHTML = `<p>Official subpoenas, court orders, and traceback requests from authorized law enforcement or USTelecom Industry Traceback Group (ITG) should be served directly to our Legal Compliance Desk at ${BRAND_CONFIG.supportEmail}.</p>`;
+      } else {
+        titleEl.textContent = 'Network & Support SLA';
+        bodyEl.innerHTML = `<p>${BRAND_CONFIG.name} guarantees 99.999% core SIP switching availability across redundant US & EU POPs, backed by 24/7/365 NOC engineers with <15 minute critical ticket response times.</p>`;
+      }
+      document.getElementById('legal-modal').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
